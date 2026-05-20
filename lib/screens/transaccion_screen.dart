@@ -4,6 +4,10 @@ import '../services/auth_service.dart';
 import '../services/transaccion_service.dart';
 import '../services/categoria_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/snackbar_helper.dart';
+import '../widgets/card_container.dart';
+import '../widgets/error_banner.dart';
 
 class TransaccionScreen extends StatefulWidget {
   const TransaccionScreen({super.key});
@@ -82,12 +86,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
         await _transaccionService.crearTransaccion(transaccion, token);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Transacción guardada'),
-              backgroundColor: AppTheme.accentGreen,
-            ),
-          );
+          context.showSuccessSnackBar('Transacción guardada');
           _montoController.clear();
           _descripcionController.clear();
           setState(() {
@@ -111,44 +110,30 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
     final bgCard = AppTheme.bgCard(context);
     final bgSecondary = AppTheme.bgSecondary(context);
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.symmetric(horizontal: r.horizontalPadding, vertical: r.verticalPadding),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: bgCard,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    offset: const Offset(0, 1),
-                    blurRadius: 3,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    offset: const Offset(0, 4),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
+            CardContainer(
+              padding: EdgeInsets.all(r.isSmallScreen ? 20 : 28),
+              borderRadius: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Registrar Movimiento',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: r.scaleFont(24),
                       fontWeight: FontWeight.w700,
                       color: textPrimary,
                       letterSpacing: -0.5,
@@ -158,13 +143,13 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                   Text(
                     'Agrega tus ingresos y gastos',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: r.subtitleFontSize,
                       color: textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: r.isSmallScreen ? 16 : 24),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 10 : 14, vertical: r.isSmallScreen ? 8 : 12),
                     decoration: BoxDecoration(
                       color: bgSecondary,
                       borderRadius: const BorderRadius.all(Radius.circular(12)),
@@ -175,7 +160,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                           child: GestureDetector(
                             onTap: () => setState(() => _tipoSeleccionado = 'ingreso'),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: EdgeInsets.symmetric(vertical: r.isSmallScreen ? 8 : 12),
                               decoration: BoxDecoration(
                                 color: _tipoSeleccionado == 'ingreso'
                                     ? bgCard
@@ -196,7 +181,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                                 children: [
                                   Icon(
                                     Icons.arrow_upward,
-                                    size: 18,
+                                    size: r.isSmallScreen ? 14 : 18,
                                     color: _tipoSeleccionado == 'ingreso'
                                         ? AppTheme.accentGreen
                                         : textSecondary,
@@ -205,7 +190,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                                   Text(
                                     'Ingreso',
                                     style: TextStyle(
-                                      fontSize: 14,
+                                      fontSize: r.isSmallScreen ? 12 : 14,
                                       fontWeight: FontWeight.w500,
                                       color: _tipoSeleccionado == 'ingreso'
                                           ? textPrimary
@@ -222,7 +207,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                           child: GestureDetector(
                             onTap: () => setState(() => _tipoSeleccionado = 'gasto'),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: EdgeInsets.symmetric(vertical: r.isSmallScreen ? 8 : 12),
                               decoration: BoxDecoration(
                                 color: _tipoSeleccionado == 'gasto'
                                     ? bgCard
@@ -243,7 +228,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                                 children: [
                                   Icon(
                                     Icons.arrow_downward,
-                                    size: 18,
+                                    size: r.isSmallScreen ? 14 : 18,
                                     color: _tipoSeleccionado == 'gasto'
                                         ? AppTheme.accentRed
                                         : textSecondary,
@@ -252,7 +237,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                                   Text(
                                     'Gasto',
                                     style: TextStyle(
-                                      fontSize: 14,
+                                      fontSize: r.isSmallScreen ? 12 : 14,
                                       fontWeight: FontWeight.w500,
                                       color: _tipoSeleccionado == 'gasto'
                                           ? textPrimary
@@ -267,19 +252,19 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: r.isSmallScreen ? 16 : 24),
                   TextFormField(
                     controller: _montoController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: r.scaleFont(24),
                       fontWeight: FontWeight.w600,
                       color: textPrimary,
                     ),
                     decoration: InputDecoration(
                       labelText: 'MONTO',
                       labelStyle: TextStyle(
-                        fontSize: 13,
+                        fontSize: r.scaleFont(13),
                         fontWeight: FontWeight.w500,
                         color: textSecondary,
                         letterSpacing: 0.5,
@@ -301,18 +286,18 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: r.isSmallScreen ? 16 : 20),
                   TextFormField(
                     controller: _descripcionController,
                     maxLength: 255,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: r.scaleFont(16),
                       color: textPrimary,
                     ),
                     decoration: InputDecoration(
                       labelText: 'DESCRIPCIÓN (OPCIONAL)',
                       labelStyle: TextStyle(
-                        fontSize: 13,
+                        fontSize: r.scaleFont(13),
                         fontWeight: FontWeight.w500,
                         color: textSecondary,
                         letterSpacing: 0.5,
@@ -320,17 +305,17 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                       prefixIcon: Icon(Icons.description, color: textSecondary),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: r.isSmallScreen ? 16 : 20),
                   Text(
                     'CATEGORÍA',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: r.scaleFont(13),
                       fontWeight: FontWeight.w500,
                       color: textSecondary,
                       letterSpacing: 0.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: r.isSmallScreen ? 8 : 12),
                   if (_categorias.isEmpty)
                     const Center(
                       child: Padding(
@@ -351,9 +336,9 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                             });
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: r.isSmallScreen ? 10 : 14,
+                              vertical: r.isSmallScreen ? 6 : 10,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
@@ -364,7 +349,7 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                             child: Text(
                               categoria.nombre,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: r.scaleFont(14),
                                 fontWeight: FontWeight.w500,
                                 color: isSelected ? Colors.white : textPrimary,
                               ),
@@ -373,24 +358,9 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                         );
                       }).toList(),
                     ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: r.isSmallScreen ? 16 : 24),
                   if (_errorMessage != null)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentRed.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: const TextStyle(
-                          color: AppTheme.accentRed,
-                          fontSize: 14,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                    ErrorBanner(message: _errorMessage!),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -404,10 +374,10 @@ class _TransaccionScreenState extends State<TransaccionScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
+                          : Text(
                               'Guardar',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: r.scaleFont(16),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

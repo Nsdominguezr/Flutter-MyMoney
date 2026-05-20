@@ -3,6 +3,9 @@ import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/transaccion_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/snackbar_helper.dart';
+import '../utils/currency_helper.dart';
 
 class HistorialScreen extends StatefulWidget {
   const HistorialScreen({super.key});
@@ -78,20 +81,13 @@ class _HistorialScreenState extends State<HistorialScreen> {
         if (token != null) {
           await _transaccionService.eliminarTransaccion(id, token);
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Transacción eliminada'),
-                backgroundColor: AppTheme.accentGreen,
-              ),
-            );
+            context.showSuccessSnackBar('Transacción eliminada');
             _cargarTransacciones();
           }
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.accentRed),
-          );
+          context.showErrorSnackBar('Error: $e');
         }
       }
     }
@@ -99,6 +95,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
     final bgCard = AppTheme.bgCard(context);
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
@@ -112,22 +109,22 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.receipt_long, size: 64, color: textSecondary),
+                      Icon(Icons.receipt_long, size: r.isSmallScreen ? 48 : 64, color: textSecondary),
                       const SizedBox(height: 16),
                       Text(
                         'No hay transacciones',
-                        style: TextStyle(color: textSecondary, fontSize: 18),
+                        style: TextStyle(color: textSecondary, fontSize: r.subtitleFontSize),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Registra tu primer movimiento',
-                        style: TextStyle(color: textSecondary),
+                        style: TextStyle(color: textSecondary, fontSize: r.bodyFontSize),
                       ),
                     ],
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(r.isSmallScreen ? 12.0 : 16.0),
                   itemCount: _transacciones.length,
                   itemBuilder: (context, index) {
                     final transaccion = _transacciones[index];
@@ -168,15 +165,15 @@ class _HistorialScreenState extends State<HistorialScreen> {
                       },
                       background: Container(
                         alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 16),
+                        padding: EdgeInsets.only(right: r.isSmallScreen ? 12 : 16),
                         decoration: BoxDecoration(
                           color: AppTheme.accentRed,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.delete, color: Colors.white),
+                        child: Icon(Icons.delete, color: Colors.white, size: r.isSmallScreen ? 20 : 24),
                       ),
                       child: Container(
-                        margin: const EdgeInsets.only(bottom: 10),
+                        margin: EdgeInsets.only(bottom: r.isSmallScreen ? 8 : 10),
                         decoration: BoxDecoration(
                           color: bgCard,
                           borderRadius: BorderRadius.circular(12),
@@ -194,15 +191,15 @@ class _HistorialScreenState extends State<HistorialScreen> {
                           ],
                         ),
                         child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          contentPadding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 12 : 16, vertical: r.isSmallScreen ? 4 : 8),
                           leading: Container(
-                            width: 44,
-                            height: 44,
+                            width: r.isSmallScreen ? 36 : 44,
+                            height: r.isSmallScreen ? 36 : 44,
                             decoration: BoxDecoration(
                               color: color.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(icon, color: color, size: 22),
+                            child: Icon(icon, color: color, size: r.isSmallScreen ? 16 : 22),
                           ),
                           title: Text(
                             transaccion.descripcion.isNotEmpty
@@ -210,29 +207,31 @@ class _HistorialScreenState extends State<HistorialScreen> {
                                 : (isIngreso ? 'Ingreso' : 'Gasto'),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                              fontSize: r.isSmallScreen ? 13 : 15,
                               color: textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${transaccion.fecha ?? ''} · ${transaccion.categoria ?? ''}',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: r.isSmallScreen ? 11 : 13,
                               color: textSecondary,
                             ),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                '${isPositive ? '+' : '-'}COP ${_formatearMonto(transaccion.monto)}',
-                                style: TextStyle(
-                                  color: color,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
+                              Flexible(
+                                child: Text(
+                                  '${isPositive ? '+' : '-'}COP ${CurrencyHelper.formatCOPvalue(transaccion.monto)}',
+                                  style: TextStyle(
+                                    color: color,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: r.isSmallScreen ? 13 : 16,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: r.isSmallScreen ? 4 : 8),
                               GestureDetector(
                                 onTap: () => _eliminarTransaccion(transaccion.id!),
                                 child: Container(
@@ -240,7 +239,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                                   child: Icon(
                                     Icons.delete_outline,
                                     color: textSecondary,
-                                    size: 20,
+                                    size: r.isSmallScreen ? 18 : 20,
                                   ),
                                 ),
                               ),
@@ -252,15 +251,5 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   },
                 ),
     );
-  }
-
-  String _formatearMonto(double monto) {
-    if (monto >= 1000000) {
-      return '${(monto / 1000000).toStringAsFixed(1)}M';
-    } else if (monto >= 1000) {
-      return monto.toStringAsFixed(0).replaceAllMapped(
-          RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
-    }
-    return monto.toStringAsFixed(0);
   }
 }

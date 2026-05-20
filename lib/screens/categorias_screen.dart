@@ -3,6 +3,11 @@ import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/categoria_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/snackbar_helper.dart';
+import '../widgets/card_container.dart';
+import '../widgets/error_banner.dart';
+import '../widgets/confirm_delete_dialog.dart';
 
 class CategoriasScreen extends StatefulWidget {
   const CategoriasScreen({super.key});
@@ -49,9 +54,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.accentRed),
-        );
+        context.showErrorSnackBar('Error: $e');
       }
     } finally {
       if (mounted) {
@@ -76,12 +79,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
         await _categoriaService.crearCategoria(categoria, token);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Categoría creada'),
-              backgroundColor: AppTheme.accentGreen,
-            ),
-          );
+          context.showSuccessSnackBar('Categoría creada');
           _nombreController.clear();
           _cargarCategorias();
         }
@@ -94,26 +92,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
   }
 
   Future<void> _eliminarCategoria(int id) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Eliminar categoría'),
-        content: const Text('¿Estás seguro de eliminar esta categoría?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Eliminar',
-              style: TextStyle(color: AppTheme.accentRed),
-            ),
-          ),
-        ],
-      ),
-    );
+    final confirm = await showConfirmDeleteDialog(context, 'esta categoría');
 
     if (confirm == true) {
       try {
@@ -121,20 +100,13 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
         if (token != null) {
           await _categoriaService.eliminarCategoria(id, token);
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Categoría eliminada'),
-                backgroundColor: AppTheme.accentGreen,
-              ),
-            );
+            context.showSuccessSnackBar('Categoría eliminada');
             _cargarCategorias();
           }
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.accentRed),
-          );
+          context.showErrorSnackBar('Error: $e');
         }
       }
     }
@@ -142,6 +114,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
     final bgCard = AppTheme.bgCard(context);
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
@@ -150,118 +123,93 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
       onRefresh: _cargarCategorias,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: r.horizontalPadding, vertical: r.verticalPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: bgCard,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    offset: const Offset(0, 1),
-                    blurRadius: 3,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    offset: const Offset(0, 4),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
+            CardContainer(
+              padding: EdgeInsets.all(r.isSmallScreen ? 16 : 24),
+              borderRadius: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Gestionar Categorías',
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: r.scaleFont(20),
                       fontWeight: FontWeight.w700,
                       color: textPrimary,
                       letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: r.isSmallScreen ? 12 : 20),
                   Form(
                     key: _formKey,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _nombreController,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: textPrimary,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: 'NOMBRE',
-                              labelStyle: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: textSecondary,
-                                letterSpacing: 0.5,
-                              ),
-                              prefixIcon: Icon(
-                                Icons.add,
-                                color: textSecondary,
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Ingresa un nombre';
-                              }
-                              return null;
-                            },
+                        TextFormField(
+                          controller: _nombreController,
+                          style: TextStyle(
+                            fontSize: r.scaleFont(16),
+                            color: textPrimary,
                           ),
+                          decoration: InputDecoration(
+                            labelText: 'NOMBRE',
+                            labelStyle: TextStyle(
+                              fontSize: r.scaleFont(13),
+                              fontWeight: FontWeight.w500,
+                              color: textSecondary,
+                              letterSpacing: 0.5,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.add,
+                              color: textSecondary,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Ingresa un nombre';
+                            }
+                            return null;
+                          },
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(height: r.isSmallScreen ? 12 : 16),
                         SizedBox(
-                          height: 56,
+                          width: double.infinity,
+                          height: r.isSmallScreen ? 44 : 48,
                           child: ElevatedButton(
                             onPressed: _crearCategoria,
-                            child: const Text('Crear'),
+                            child: Text(
+                              'Crear',
+                              style: TextStyle(
+                                fontSize: r.scaleFont(14),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                   if (_errorMessage != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentRed.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: const TextStyle(
-                          color: AppTheme.accentRed,
-                          fontSize: 14,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                    SizedBox(height: r.isSmallScreen ? 8 : 12),
+                    ErrorBanner(message: _errorMessage!),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: r.isSmallScreen ? 16 : 24),
             if (_isLoading && _categorias.isEmpty)
               const Center(child: CircularProgressIndicator())
             else if (_categorias.isEmpty)
               Container(
-                padding: const EdgeInsets.all(32),
+                padding: EdgeInsets.all(r.isSmallScreen ? 24 : 32),
                 child: Text(
                   'No hay categorías creadas',
                   style: TextStyle(
                     color: textSecondary,
-                    fontSize: 14,
+                    fontSize: r.bodyFontSize,
                     fontStyle: FontStyle.italic,
                   ),
                   textAlign: TextAlign.center,
@@ -270,7 +218,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
             else
               ...(_categorias.map((categoria) {
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: EdgeInsets.only(bottom: r.isSmallScreen ? 8 : 10),
                   decoration: BoxDecoration(
                     color: bgCard,
                     borderRadius: BorderRadius.circular(12),
@@ -288,20 +236,20 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
                     ],
                   ),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    contentPadding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 12 : 16, vertical: r.isSmallScreen ? 2 : 4),
                     title: Text(
                       categoria.nombre,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 15,
+                        fontSize: r.isSmallScreen ? 13 : 15,
                         color: textPrimary,
                       ),
                     ),
                     trailing: IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete,
                         color: AppTheme.accentRed,
-                        size: 22,
+                        size: r.isSmallScreen ? 20 : 22,
                       ),
                       onPressed: () {
                         if (categoria.id != null) {

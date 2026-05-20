@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 class ApiService {
   // Cambia esta URL por la IP de tu servidor cuando deployes el backend
   // Para desarrollo local en Linux: usa tu IP local (ej: 192.168.1.x) o cambia el backend a 0.0.0.0
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = 'http://192.168.1.4:5000/api';
 
   static Map<String, String> headers(String? token) {
     return {

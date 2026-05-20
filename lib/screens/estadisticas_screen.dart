@@ -4,6 +4,10 @@ import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/estadistica_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../utils/snackbar_helper.dart';
+import '../utils/currency_helper.dart';
+import '../widgets/card_container.dart';
 
 class EstadisticasScreen extends StatefulWidget {
   const EstadisticasScreen({super.key});
@@ -34,16 +38,6 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
   double get _totalGastado =>
       _estadisticas.fold<double>(0, (sum, e) => sum + e.total);
 
-  String _formatearCOP(double monto) {
-    if (monto >= 1000000) {
-      return 'COP ${(monto / 1000000).toStringAsFixed(1)}M';
-    } else if (monto >= 1000) {
-      return 'COP ${monto.toStringAsFixed(0).replaceAllMapped(
-          RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
-    }
-    return 'COP ${monto.toStringAsFixed(0)}';
-  }
-
   @override
   void initState() {
     super.initState();
@@ -67,9 +61,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.accentRed),
-        );
+        context.showErrorSnackBar('Error: $e');
       }
     } finally {
       if (mounted) {
@@ -84,7 +76,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bgCard = AppTheme.bgCard(context);
+    final r = context.responsive;
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -93,7 +85,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
       onRefresh: _cargarEstadisticas,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: r.horizontalPadding, vertical: r.verticalPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -103,20 +95,20 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
             else if (_estadisticas.isEmpty)
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: EdgeInsets.all(r.isSmallScreen ? 24 : 32),
                   child: Column(
                     children: [
-                      const SizedBox(height: 64),
-                      Icon(Icons.pie_chart_outline, size: 64, color: textSecondary),
+                      SizedBox(height: r.isSmallScreen ? 40 : 64),
+                      Icon(Icons.pie_chart_outline, size: r.isSmallScreen ? 48 : 64, color: textSecondary),
                       const SizedBox(height: 16),
                       Text(
                         'No hay gastos registrados',
-                        style: TextStyle(color: textSecondary, fontSize: 18),
+                        style: TextStyle(color: textSecondary, fontSize: r.subtitleFontSize),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Registra gastos para ver estadísticas',
-                        style: TextStyle(color: textSecondary),
+                        style: TextStyle(color: textSecondary, fontSize: r.bodyFontSize),
                       ),
                     ],
                   ),
@@ -124,7 +116,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
               )
             else ...[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 12 : 16, vertical: r.isSmallScreen ? 8 : 12),
                 decoration: BoxDecoration(
                   color: isDark ? AppTheme.darkBgSecondary : const Color(0xFF2C3E50),
                   borderRadius: BorderRadius.circular(8),
@@ -136,39 +128,32 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                       'Total gastado:',
                       style: TextStyle(
                         color: isDark ? AppTheme.darkTextPrimary : Colors.white,
-                        fontSize: 16,
+                        fontSize: r.isSmallScreen ? 13 : 16,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text(
-                      _formatearCOP(_totalGastado),
-                      style: TextStyle(
-                        color: isDark ? AppTheme.darkTextPrimary : Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        CurrencyHelper.formatCOP(_totalGastado),
+                        style: TextStyle(
+                          color: isDark ? AppTheme.darkTextPrimary : Colors.white,
+                          fontSize: r.isSmallScreen ? 16 : 20,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: bgCard,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      offset: const Offset(0, 2),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
+              SizedBox(height: r.isSmallScreen ? 12 : 16),
+              CardContainer(
+                padding: EdgeInsets.all(r.isSmallScreen ? 12 : 16),
+                borderRadius: 12,
                 child: Column(
                   children: [
                     SizedBox(
-                      height: 280,
+                      height: r.isSmallScreen ? 220 : 280,
                       child: PieChart(
                         PieChartData(
                           pieTouchData: PieTouchData(
@@ -184,16 +169,16 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                               });
                             },
                           ),
-                          sections: _buildSections(),
+                          sections: _buildSections(r),
                           centerSpaceRadius: 0,
                           sectionsSpace: 2,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: r.isSmallScreen ? 20 : 32),
                     Wrap(
-                      spacing: 16,
-                      runSpacing: 8,
+                      spacing: r.isSmallScreen ? 8 : 16,
+                      runSpacing: r.isSmallScreen ? 4 : 8,
                       alignment: WrapAlignment.center,
                       children: _estadisticas.asMap().entries.map((entry) {
                         final index = entry.key;
@@ -203,8 +188,8 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 12,
-                              height: 12,
+                              width: r.isSmallScreen ? 10 : 12,
+                              height: r.isSmallScreen ? 10 : 12,
                               decoration: BoxDecoration(
                                 color: color,
                                 borderRadius: BorderRadius.circular(3),
@@ -214,7 +199,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             Text(
                               estadistica.categoria,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: r.isSmallScreen ? 10 : 12,
                                 color: textPrimary,
                               ),
                             ),
@@ -225,25 +210,15 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: bgCard,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      offset: const Offset(0, 2),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
+              SizedBox(height: r.isSmallScreen ? 12 : 16),
+              CardContainer(
+                padding: EdgeInsets.all(r.isSmallScreen ? 12 : 16),
+                borderRadius: 12,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 8 : 12, vertical: r.isSmallScreen ? 6 : 10),
                       decoration: BoxDecoration(
                         color: isDark ? AppTheme.darkBgSecondary : const Color(0xFF2C3E50),
                         borderRadius: BorderRadius.circular(8),
@@ -255,7 +230,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             child: Text(
                               'Categoría',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: r.isSmallScreen ? 10 : 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? AppTheme.darkTextPrimary : Colors.white,
                               ),
@@ -266,7 +241,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             child: Text(
                               'Total',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: r.isSmallScreen ? 10 : 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? AppTheme.darkTextPrimary : Colors.white,
                               ),
@@ -277,7 +252,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                             child: Text(
                               '%',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: r.isSmallScreen ? 10 : 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? AppTheme.darkTextPrimary : Colors.white,
                               ),
@@ -287,7 +262,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: r.isSmallScreen ? 4 : 8),
                     ...(_estadisticas.asMap().entries.map((entry) {
                       final index = entry.key;
                       final estadistica = entry.value;
@@ -297,7 +272,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                           : 0.0;
 
                       return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        padding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 8 : 12, vertical: r.isSmallScreen ? 8 : 12),
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(color: AppTheme.border(context)),
@@ -310,7 +285,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                               child: Text(
                                 estadistica.categoria,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: r.isSmallScreen ? 11 : 13,
                                   fontWeight: FontWeight.w400,
                                   color: textPrimary,
                                 ),
@@ -318,21 +293,24 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                               ),
                             ),
                             Expanded(
-                              child: Text(
-                                _formatearCOP(estadistica.total),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: textPrimary,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  CurrencyHelper.formatCOP(estadistica.total),
+                                  style: TextStyle(
+                                    fontSize: r.isSmallScreen ? 11 : 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: textPrimary,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                textAlign: TextAlign.center,
                               ),
                             ),
                             Expanded(
                               child: Text(
                                 '${porcentaje.toStringAsFixed(1)}%',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: r.isSmallScreen ? 11 : 13,
                                   fontWeight: FontWeight.w700,
                                   color: color,
                                 ),
@@ -353,7 +331,11 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
     );
   }
 
-  List<PieChartSectionData> _buildSections() {
+  List<PieChartSectionData> _buildSections(ResponsiveHelper r) {
+    final radius = r.isSmallScreen ? 100.0 : 120.0;
+    final touchedRadius = r.isSmallScreen ? 110.0 : 130.0;
+    final fontSize = r.isSmallScreen ? 10.0 : 12.0;
+
     return _estadisticas.asMap().entries.map((entry) {
       final index = entry.key;
       final estadistica = entry.value;
@@ -362,15 +344,14 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
           ? (estadistica.total / _totalGastado * 100)
           : 0.0;
       final isTouched = index == _touchedIndex;
-      final radius = isTouched ? 130.0 : 120.0;
 
       return PieChartSectionData(
         color: color,
         value: estadistica.total,
         title: '${porcentaje.toStringAsFixed(1)}%',
-        radius: radius,
-        titleStyle: const TextStyle(
-          fontSize: 12,
+        radius: isTouched ? touchedRadius : radius,
+        titleStyle: TextStyle(
+          fontSize: fontSize,
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),

@@ -12,20 +12,74 @@ void main() {
   );
 }
 
-class MyMoneyApp extends StatelessWidget {
+class MyMoneyApp extends StatefulWidget {
   const MyMoneyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+  State<MyMoneyApp> createState() => _MyMoneyAppState();
+}
 
-    return MaterialApp(
-      title: 'MyMoney',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      home: const LoginScreen(),
+class _MyMoneyAppState extends State<MyMoneyApp> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<ThemeData> _themeAnimation;
+  ThemeData _currentTheme = AppTheme.lightTheme;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+    _currentTheme = AppTheme.lightTheme;
+    _themeAnimation = Tween<ThemeData>(
+      begin: AppTheme.lightTheme,
+      end: AppTheme.darkTheme,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _updateTheme(bool isDarkMode) {
+    final targetTheme = isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme;
+    if (_currentTheme != targetTheme) {
+      _currentTheme = targetTheme;
+      _themeAnimation = Tween<ThemeData>(
+        begin: _themeAnimation.value,
+        end: targetTheme,
+      ).animate(CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeInOut,
+      ));
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, _) {
+        _updateTheme(themeProvider.isDarkMode);
+
+        return AnimatedBuilder(
+          animation: _themeAnimation,
+          builder: (context, child) {
+            return MaterialApp(
+              title: 'MyMoney',
+              debugShowCheckedModeBanner: false,
+              theme: _themeAnimation.value,
+              home: const LoginScreen(),
+            );
+          },
+        );
+      },
     );
   }
 }

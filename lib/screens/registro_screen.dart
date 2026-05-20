@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../widgets/card_container.dart';
+import '../widgets/error_banner.dart';
 import 'home_screen.dart';
 
 class RegistroScreen extends StatefulWidget {
@@ -65,57 +68,45 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bgCard = AppTheme.bgCard(context);
+    final r = context.responsive;
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        toolbarHeight: r.isSmallScreen ? 50 : 56,
+        title: Text(
           'Crear Cuenta',
-          style: TextStyle(fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: r.scaleFont(18),
+          ),
         ),
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 380),
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: bgCard,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    offset: const Offset(0, 1),
-                    blurRadius: 3,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    offset: const Offset(0, 4),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
+            padding: EdgeInsets.all(r.isSmallScreen ? 16 : 24.0),
+            child: CardContainer(
+              padding: EdgeInsets.all(r.isSmallScreen ? 24 : 32),
+              borderRadius: 20,
               child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 16),
-                    const Text(
+                    SizedBox(height: r.isSmallScreen ? 8 : 16),
+                    Text(
                       '💰',
-                      style: TextStyle(fontSize: 56),
+                      style: TextStyle(fontSize: r.isSmallScreen ? 48 : 56),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: r.isSmallScreen ? 12 : 16),
                     Text(
                       'MyMoney',
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: r.scaleFont(28),
                         fontWeight: FontWeight.w700,
                         color: textPrimary,
                         letterSpacing: -0.5,
@@ -126,23 +117,23 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     Text(
                       'Crea tu cuenta gratuita',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: r.scaleFont(14),
                         color: textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    SizedBox(height: r.isSmallScreen ? 28 : 40),
                     TextFormField(
                       controller: _nombreController,
                       textCapitalization: TextCapitalization.words,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'NOMBRE COMPLETO',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -156,18 +147,18 @@ class _RegistroScreenState extends State<RegistroScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'EMAIL',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -184,18 +175,18 @@ class _RegistroScreenState extends State<RegistroScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'CONTRASEÑA',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -212,18 +203,18 @@ class _RegistroScreenState extends State<RegistroScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     TextFormField(
                       controller: _confirmPasswordController,
                       obscureText: true,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'CONFIRMAR CONTRASEÑA',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -237,26 +228,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: r.isSmallScreen ? 12 : 16),
                     if (_errorMessage != null)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.accentRed.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(
-                            color: AppTheme.accentRed,
-                            fontSize: 14,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                      ErrorBanner(message: _errorMessage!),
                     SizedBox(
                       width: double.infinity,
+                      height: r.isSmallScreen ? 44 : 48,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _registro,
                         child: _isLoading
@@ -268,23 +245,23 @@ class _RegistroScreenState extends State<RegistroScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
+                            : Text(
                                 'Registrarse',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: r.scaleFont(16),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           '¿Ya tienes cuenta? ',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: r.scaleFont(14),
                             color: textSecondary,
                           ),
                         ),
@@ -292,10 +269,10 @@ class _RegistroScreenState extends State<RegistroScreen> {
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          child: const Text(
+                          child: Text(
                             'Inicia Sesión',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: r.scaleFont(14),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
+import '../widgets/card_container.dart';
+import '../widgets/error_banner.dart';
 import 'registro_screen.dart';
 import 'home_screen.dart';
 
@@ -61,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bgCard = AppTheme.bgCard(context);
+    final r = context.responsive;
     final textPrimary = AppTheme.textPrimary(context);
     final textSecondary = AppTheme.textSecondary(context);
 
@@ -69,43 +72,27 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 380),
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: bgCard,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    offset: const Offset(0, 1),
-                    blurRadius: 3,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    offset: const Offset(0, 4),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
+            padding: EdgeInsets.all(r.isSmallScreen ? 16 : 24.0),
+            child: CardContainer(
+              padding: EdgeInsets.all(r.isSmallScreen ? 24 : 32),
+              borderRadius: 20,
               child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const SizedBox(height: 16),
-                    const Text(
+                    SizedBox(height: r.isSmallScreen ? 8 : 16),
+                    Text(
                       '💰',
-                      style: TextStyle(fontSize: 56),
+                      style: TextStyle(fontSize: r.isSmallScreen ? 48 : 56),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: r.isSmallScreen ? 12 : 16),
                     Text(
                       'MyMoney',
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: r.scaleFont(28),
                         fontWeight: FontWeight.w700,
                         color: textPrimary,
                         letterSpacing: -0.5,
@@ -116,23 +103,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       'Tu app de finanzas personales',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: r.scaleFont(14),
                         color: textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    SizedBox(height: r.isSmallScreen ? 28 : 40),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'EMAIL',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -149,18 +136,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: r.scaleFont(16),
                         color: textPrimary,
                       ),
                       decoration: InputDecoration(
                         labelText: 'CONTRASEÑA',
                         labelStyle: TextStyle(
-                          fontSize: 13,
+                          fontSize: r.scaleFont(13),
                           fontWeight: FontWeight.w500,
                           color: textSecondary,
                           letterSpacing: 0.5,
@@ -174,26 +161,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: r.isSmallScreen ? 12 : 16),
                     if (_errorMessage != null)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.accentRed.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(
-                            color: AppTheme.accentRed,
-                            fontSize: 14,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                      ErrorBanner(message: _errorMessage!),
                     SizedBox(
                       width: double.infinity,
+                      height: r.isSmallScreen ? 44 : 48,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _login,
                         child: _isLoading
@@ -205,23 +178,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
+                            : Text(
                                 'Iniciar Sesión',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: r.scaleFont(16),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.isSmallScreen ? 16 : 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           '¿No tienes cuenta? ',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: r.scaleFont(14),
                             color: textSecondary,
                           ),
                         ),
@@ -232,10 +205,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               MaterialPageRoute(builder: (_) => const RegistroScreen()),
                             );
                           },
-                          child: const Text(
+                          child: Text(
                             'Regístrate',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: r.scaleFont(14),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

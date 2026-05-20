@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
+import '../utils/responsive_helper.dart';
 import 'login_screen.dart';
 import 'transaccion_screen.dart';
 import 'saldo_screen.dart';
@@ -56,39 +57,45 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        toolbarHeight: r.isSmallScreen ? 50 : 56,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             if (_nombreUsuario.isNotEmpty)
               SizedBox(
-                width: 80,
+                width: r.isSmallScreen ? 50 : 70,
                 child: Text(
                   _nombreUsuario,
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
-                    fontSize: 16,
+                    fontSize: r.isSmallScreen ? 12 : 14,
                     color: isDark ? AppTheme.darkTextPrimary : Colors.white70,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               )
             else
-              const SizedBox(width: 80),
-            Text(
-              '💰 MyMoney',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
-                color: isDark ? AppTheme.darkTextPrimary : Colors.white,
+              SizedBox(width: r.isSmallScreen ? 50 : 70),
+            Flexible(
+              child: Text(
+                'MyMoney',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: r.isSmallScreen ? 18 : 20,
+                  color: isDark ? AppTheme.darkTextPrimary : Colors.white,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 80),
+            SizedBox(width: r.isSmallScreen ? 50 : 70),
           ],
         ),
         actions: [
@@ -128,15 +135,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: SafeArea(
           child: SizedBox(
-            height: 60,
+            height: r.isSmallScreen ? 50 : 60,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.add, 'Agregar', theme),
-                _buildNavItem(1, Icons.account_balance_wallet_outlined, 'Saldo', theme),
-                _buildNavItem(2, Icons.receipt_long_outlined, 'Historial', theme),
-                _buildNavItem(3, Icons.pie_chart_outline, 'Estadísticas', theme),
-                _buildNavItem(4, Icons.category_outlined, 'Categorías', theme),
+                _buildNavItem(0, Icons.add, 'Agregar', theme, r),
+                _buildNavItem(1, Icons.account_balance_wallet_outlined, 'Saldo', theme, r),
+                _buildNavItem(2, Icons.receipt_long_outlined, 'Historial', theme, r),
+                _buildNavItem(3, Icons.pie_chart_outline, 'Estadísticas', theme, r),
+                _buildNavItem(4, Icons.category_outlined, 'Categorías', theme, r),
               ],
             ),
           ),
@@ -145,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, String label, ThemeData theme) {
+  Widget _buildNavItem(int index, IconData icon, String label, ThemeData theme, ResponsiveHelper r) {
     final isActive = _currentIndex == index;
     final isDark = theme.brightness == Brightness.dark;
     final activeColor = isDark ? AppTheme.darkTextSecondary : Colors.white;
@@ -158,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: r.isSmallScreen ? 6 : 10, vertical: r.isSmallScreen ? 2 : 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: isActive ? activeColor.withValues(alpha: 0.15) : Colors.transparent,
@@ -168,14 +175,14 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(
               icon,
-              size: 24,
+              size: r.isSmallScreen ? 18 : 24,
               color: isActive ? activeColor : inactiveColor,
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: r.isSmallScreen ? 0 : 2),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: r.isSmallScreen ? 8 : 11,
                 color: isActive ? activeColor : inactiveColor,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
               ),
